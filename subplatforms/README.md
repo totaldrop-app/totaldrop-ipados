@@ -12,6 +12,6 @@ Every packaging or verification target in **`totaldrop-app/totaldrop-ipados`** f
 
 | Target / Unit | Status | Verification Contract |
 | :--- | :--- | :--- |
-| `subplatforms/ipados-ipa/arm64` | Planned / Bootstrap | Isolated build, `SHA256SUMS`, Sigstore provenance |
-| `subplatforms/ipados-ipa/sim-arm64` | Planned / Bootstrap | Isolated build, `SHA256SUMS`, Sigstore provenance |
-| `subplatforms/ipados-ipa/sim-x86_64` | Planned / Bootstrap | Isolated build, `SHA256SUMS`, Sigstore provenance |
+| `subplatforms/ipados-ipa/arm64` | Active (migrated from `totaldrop-ios-tvos`) | Isolated build, `SHA256SUMS`, Sigstore provenance |
+| `subplatforms/ipados-ipa/sim-arm64` | Active (migrated from `totaldrop-ios-tvos`) | Isolated build, `SHA256SUMS`, Sigstore provenance |
+| `subplatforms/ipados-ipa/sim-x86_64` | Active (migrated from `totaldrop-ios-tvos`) | Isolated build, `SHA256SUMS`, Sigstore provenance |
