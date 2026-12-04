@@ -3,9 +3,9 @@
 
 import Foundation
 import Testing
-@testable import TotalDropIOS
+@testable import TotalDropIPadOS
 
-@Suite("TotalDropIOS Universal Links & VoiceOver")
+@Suite("TotalDropIPadOS Universal Links & VoiceOver")
 struct MobileBridgeTests {
     @Test("Parses Universal Link fragment code")
     func universalLinkFragment() throws {
