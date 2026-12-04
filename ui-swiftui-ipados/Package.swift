@@ -5,26 +5,21 @@
 import PackageDescription
 
 let package = Package(
-    name: "TotalDropIOS",
+    name: "TotalDropIPadOS",
     defaultLocalization: "en",
     platforms: [
         .iOS(.v18),
     ],
     products: [
         .library(
-            name: "TotalDropIOS",
-            targets: ["TotalDropIOS"]
-        ),
-        .library(
-            name: "ShareExtension",
-            type: .dynamic,
-            targets: ["ShareExtension"]
+            name: "TotalDropIPadOS",
+            targets: ["TotalDropIPadOS"]
         ),
     ],
     targets: [
         .target(
-            name: "TotalDropIOS",
-            path: "Sources/TotalDropIOS",
+            name: "TotalDropIPadOS",
+            path: "Sources/TotalDropIPadOS",
             swiftSettings: [
                 .swiftLanguageMode(.v6),
             ],
@@ -36,22 +31,10 @@ let package = Package(
                 .linkedFramework("UniformTypeIdentifiers"),
             ]
         ),
-        .target(
-            name: "ShareExtension",
-            path: "Sources/ShareExtension",
-            swiftSettings: [
-                .swiftLanguageMode(.v6),
-            ],
-            linkerSettings: [
-                .linkedFramework("SwiftUI"),
-                .linkedFramework("UIKit"),
-                .linkedFramework("UniformTypeIdentifiers"),
-            ]
-        ),
         .testTarget(
-            name: "TotalDropIOSTests",
-            dependencies: ["TotalDropIOS"],
-            path: "Tests/TotalDropIOSTests",
+            name: "TotalDropIPadOSTests",
+            dependencies: ["TotalDropIPadOS"],
+            path: "Tests/TotalDropIPadOSTests",
             swiftSettings: [
                 .swiftLanguageMode(.v6),
             ]
