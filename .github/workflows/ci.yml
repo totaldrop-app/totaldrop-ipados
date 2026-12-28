@@ -69,9 +69,27 @@ jobs:
               for line in codeowners
           ), "CODEOWNERS must enforce '* @sadikkuzu @ozdil'"
 
+          forbidden_latest = "macos" + "-latest"
+          forbidden_macos15 = "macos" + "-15"
+          forbidden_xcode16 = "Xcode" + "_16.4"
           for wf in sorted(Path(".github/workflows").glob("*.yml")):
-              data = yaml.safe_load(wf.read_text(encoding="utf-8"))
+              text = wf.read_text(encoding="utf-8")
+              data = yaml.safe_load(text)
               assert isinstance(data, dict) and data, f"Invalid YAML workflow: {wf}"
+              code_lines = "\n".join(
+                  ln for ln in text.splitlines() if not ln.lstrip().startswith("#")
+              )
+              assert forbidden_latest not in code_lines, f"Unpinned {forbidden_latest} violates ADR 0009 in {wf}"
+              assert forbidden_macos15 not in code_lines, f"Retired/legacy {forbidden_macos15} runner in {wf}"
+              assert forbidden_xcode16 not in code_lines, f"Legacy {forbidden_xcode16} pin in {wf}"
+
+          for recipe in sorted(Path("subplatforms").glob("*/*/RECIPE.toml")):
+              text = recipe.read_text(encoding="utf-8")
+              code_lines = "\n".join(
+                  ln for ln in text.splitlines() if not ln.lstrip().startswith("#")
+              )
+              assert forbidden_latest not in code_lines, f"Unpinned {forbidden_latest} violates ADR 0009 in {recipe}"
+              assert forbidden_macos15 not in code_lines, f"Legacy {forbidden_macos15} runner in {recipe}"
 
           print("Governance and workflow checks passed for totaldrop-ipados.")
           PY
@@ -83,7 +101,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, ubuntu-latest, ubuntu-24.04-arm]
+        os: [macos-26, ubuntu-latest, ubuntu-24.04-arm]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -100,11 +118,10 @@ jobs:
         run: cargo test --workspace --locked
 
   ipados-targets:
-    name: iPadOS Targets & Swift 6 Simulator Tests (macos-15)
-    runs-on: macos-15
+    name: iPadOS Targets & Swift 6 Simulator Tests (macos-26)
+    runs-on: macos-26
     timeout-minutes: 30
     env:
-      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
       IPHONEOS_DEPLOYMENT_TARGET: "18.0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -116,6 +133,18 @@ jobs:
           rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
           xcodebuild -version
           xcodebuild -showsdks
+          python3 - <<'PY'
+          import re, subprocess, sys
+          ver_out = subprocess.check_output(["xcodebuild", "-version"], text=True)
+          m_xcode = re.search(r"Xcode\s+(\d+)(?:\.|\b)", ver_out)
+          if not m_xcode or int(m_xcode.group(1)) < 26:
+              sys.exit(f"Expected Xcode >= 26, got: {ver_out.strip()}")
+          sdk_out = subprocess.check_output(["xcodebuild", "-showsdks"], text=True)
+          ios_sdks = [int(v) for v in re.findall(r"iphoneos(\d+)\.", sdk_out)]
+          if not ios_sdks or max(ios_sdks) < 26:
+              sys.exit(f"Expected iphoneos SDK >= 26, got:\n{sdk_out}")
+          print(f"Verified Xcode {m_xcode.group(1)} and iphoneos SDK {max(ios_sdks)}.")
+          PY
       - name: Build Rust bridge (aarch64-apple-ios)
         run: cargo build --release --locked -p totaldrop-apple-mobile-bridge --target aarch64-apple-ios
       - name: Build Rust bridge (aarch64-apple-ios-sim)
