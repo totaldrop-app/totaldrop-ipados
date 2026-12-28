@@ -24,7 +24,7 @@ concurrency:
 jobs:
   package:
     name: Build & Verify (ipados-ipa / sim-x86_64)
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 15
     permissions:
       contents: read
