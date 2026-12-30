@@ -93,6 +93,8 @@ jobs:
 
           print("Governance and workflow checks passed for totaldrop-ipados.")
           PY
+      - name: Validate Apple plists, privacy manifest, and 35-locale InfoPlist.xcstrings
+        run: python3 tools/verify-apple-plists.py --self-test
 
   rust-bridge:
     name: Rust Bridge (${{ matrix.os }})
